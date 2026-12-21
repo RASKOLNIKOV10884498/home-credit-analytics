@@ -1,0 +1,42 @@
+name: 'home_credit'
+version: '1.0.0'
+config-version: 2
+
+# The profile lives outside the repository at ~/.dbt/profiles.yml (task 5.1).
+profile: 'home_credit'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# No packages, seeds or snapshots. Anonymous usage tracking stays off.
+flags:
+  send_anonymous_usage_stats: false
+
+# Read-only precondition: refuse to build unless the explicit run is validated,
+# inactive, has four loaded source files and no open or uncertain admission.
+on-run-start:
+  - "{{ check_run_ready() }}"
+
+models:
+  home_credit:
+    +materialized: view
+    clean:
+      +schema: clean
+    intermediate:
+      +materialized: ephemeral
+    mart:
+      +schema: mart
+
+# No persisted failure tables: test results are reported, never written to a
+# relation. This is why the `dbt_test__audit` namespace in `generate_schema_name`
+# is inert, and why the transform role needs no database-level CREATE privilege.
+data_tests:
+  home_credit:
+    +store_failures: false

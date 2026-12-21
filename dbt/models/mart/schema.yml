@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_application
+    description: >
+      One row per current application per run. A narrow descriptive dimension of source
+      applications; not a customer entity and not a physical table.
+    columns:
+      - name: load_run_id
+        description: "Ingestion run identity."
+        tests:
+          - not_null
+      - name: sk_id_curr
+        description: "Current application identifier."
+        tests:
+          - not_null
+      - name: cohort
+        description: "Source role: train or test."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['train', 'test']
+      - name: name_contract_type
+        description: "Source contract type, unchanged."
+      - name: name_income_type
+        description: "Source income type, unchanged."
+      - name: name_education_type
+        description: "Source education type, unchanged."
+      - name: name_housing_type
+        description: "Source housing type, unchanged."
+      - name: amt_income_total
+        description: "Source NUMERIC income; no rounding or imputation."
+      - name: amt_credit
+        description: "Source NUMERIC requested credit; no rounding."
+      - name: amt_annuity
+        description: "Source NUMERIC annuity; no rounding."
+
+  - name: fact_application_risk
+    description: >
+      One row per current application per run, with the observed label and independently
+      aggregated previous-application and bureau counts. Test-cohort rows keep target NULL
+      and never enter labelled denominators.
+    columns:
+      - name: load_run_id
+        description: "Ingestion run identity."
+        tests:
+          - not_null
+      - name: sk_id_curr
+        description: "Current application identifier."
+        tests:
+          - not_null
+      - name: cohort
+        description: "Source role: train or test."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['train', 'test']
+      - name: target
+        description: "Train label only; NULL for the test cohort."
+      - name: prior_application_count
+        description: "All supplied previous-application rows for this application."
+        tests:
+          - not_null
+      - name: prior_approved_count
+        description: "Prior rows with exact status Approved."
+        tests:
+          - not_null
+      - name: prior_refused_count
+        description: "Prior rows with exact status Refused."
+        tests:
+          - not_null
+      - name: prior_decision_count
+        description: "Approved + Refused only; the refusal-share denominator."
+        tests:
+          - not_null
+      - name: prior_refusal_share
+        description: >
+          Decimal refused / decision count; NULL when the denominator is zero.
+          Never integer division.
+      - name: bureau_account_count
+        description: "Supplied bureau accounts for this application."
+        tests:
+          - not_null
+      - name: bureau_active_count
+        description: "Bureau accounts with credit_active = Active."
+        tests:
+          - not_null
+      - name: bureau_positive_dpd_count
+        description: "Bureau accounts with credit_day_overdue > 0; NULL days are unknown."
+        tests:
+          - not_null
+      - name: has_previous_history
+        description: "True when at least one prior row was supplied; not proof of no history elsewhere."
+        tests:
+          - not_null
+      - name: has_bureau_history
+        description: "True when at least one bureau row was supplied."
+        tests:
+          - not_null
+      - name: analysis_definition_version
+        description: "Reviewed analytical definition version for this build."
+        tests:
+          - not_null

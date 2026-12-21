@@ -1,0 +1,69 @@
+version: 2
+
+sources:
+  - name: stg
+    description: >
+      Typed source-grain tables written by the Python R1 loader. Read-only here:
+      dbt never inserts, updates, deletes, truncates or replaces anything in this schema.
+    schema: stg
+    tables:
+      - name: application
+        description: >
+          One row per current application per run. Train and test share this table and are
+          discriminated by `cohort`; `target` is NULL for the test cohort.
+        columns:
+          - name: load_run_id
+            description: "Ingestion run identity."
+          - name: source_file_id
+            description: "Registered source file identity."
+          - name: source_row_number
+            description: "Original logical source row ordinal."
+          - name: cohort
+            description: "Source role: train or test."
+          - name: sk_id_curr
+            description: "Current application identifier."
+          - name: target
+            description: "Observed payment-difficulty label for train; NULL for test."
+      - name: previous_application
+        description: >
+          One row per previous application, keyed to the current application by
+          (`load_run_id`, `sk_id_curr`). Source grain is preserved; no deduplication.
+        columns:
+          - name: load_run_id
+            description: "Ingestion run identity."
+          - name: source_file_id
+            description: "Registered source file identity."
+          - name: source_row_number
+            description: "Original logical source row ordinal."
+          - name: sk_id_curr
+            description: "Current application identifier (parent)."
+          - name: sk_id_prev
+            description: "Previous application identifier."
+      - name: bureau
+        description: >
+          One row per bureau account, keyed to the current application by
+          (`load_run_id`, `sk_id_curr`). Source grain is preserved.
+        columns:
+          - name: load_run_id
+            description: "Ingestion run identity."
+          - name: source_file_id
+            description: "Registered source file identity."
+          - name: source_row_number
+            description: "Original logical source row ordinal."
+          - name: sk_id_curr
+            description: "Current application identifier (parent)."
+          - name: sk_id_bureau
+            description: "Bureau account identifier."
+
+  - name: audit
+    description: >
+      Ingestion ledger. Read-only: the readiness check selects from it, and no dbt node
+      ever writes audit history or changes run state.
+    schema: audit
+    tables:
+      - name: load_run
+        description: "One row per ingestion run."
+      - name: source_file
+        description: "One row per registered source file."
+      - name: admission
+        description: "One row per admitted attempt."

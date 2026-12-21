@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: clean_application
+    description: >
+      Source-grain application view. One row per (`load_run_id`, `sk_id_curr`); train and
+      test are discriminated by `cohort`. No cleaning or derived columns.
+    columns:
+      - name: load_run_id
+        description: "Ingestion run identity."
+        tests:
+          - not_null
+      - name: source_file_id
+        description: "Registered source file identity."
+        tests:
+          - not_null
+      - name: source_row_number
+        description: "Original logical source row ordinal."
+        tests:
+          - not_null
+      - name: cohort
+        description: "Source role: train or test."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['train', 'test']
+      - name: sk_id_curr
+        description: "Current application identifier."
+        tests:
+          - not_null
+      - name: target
+        description: >
+          Observed payment-difficulty label for the train cohort; NULL for the test cohort.
+          Never sourced from sample_submission.
+
+  - name: clean_previous_application
+    description: >
+      Source-grain previous-application view. One row per previous application per run;
+      repeated rows under one parent key are preserved.
+    columns:
+      - name: load_run_id
+        description: "Ingestion run identity."
+        tests:
+          - not_null
+      - name: source_file_id
+        description: "Registered source file identity."
+        tests:
+          - not_null
+      - name: source_row_number
+        description: "Original logical source row ordinal."
+        tests:
+          - not_null
+      - name: sk_id_curr
+        description: "Current application identifier (parent)."
+        tests:
+          - not_null
+      - name: sk_id_prev
+        description: "Previous application identifier."
+        tests:
+          - not_null
+      - name: name_contract_status
+        description: "Prior application status; Approved and Refused feed the decision denominator."
+
+  - name: clean_bureau
+    description: >
+      Source-grain bureau-account view. One row per bureau account per run.
+    columns:
+      - name: load_run_id
+        description: "Ingestion run identity."
+        tests:
+          - not_null
+      - name: source_file_id
+        description: "Registered source file identity."
+        tests:
+          - not_null
+      - name: source_row_number
+        description: "Original logical source row ordinal."
+        tests:
+          - not_null
+      - name: sk_id_curr
+        description: "Current application identifier (parent)."
+        tests:
+          - not_null
+      - name: sk_id_bureau
+        description: "Bureau account identifier."
+        tests:
+          - not_null
+      - name: credit_active
+        description: "Bureau account status; Active drives the active-account count."
+      - name: credit_day_overdue
+        description: "Days overdue; NULL is unknown and is not counted as positive."
+      - name: amt_credit_sum_debt
+        description: "Outstanding debt in the source NUMERIC type; no cross-currency sum."

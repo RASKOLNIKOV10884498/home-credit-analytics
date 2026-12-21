@@ -1,0 +1,8 @@
+# Portable checks on Python 3.12. The historical ARM64 model build has a separate lock.
+dbt-core>=1.10.6,<2
+dbt-postgres>=1.9,<2
+numpy>=1.26,<3
+pandas>=2.2,<4
+psycopg2-binary>=2.9,<3
+pyarrow>=17
+scikit-learn>=1.6,<2

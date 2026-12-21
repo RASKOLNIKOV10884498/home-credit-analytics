@@ -1,3 +1,21 @@
 .env
 .env.*
 !.env.example
+
+# Local interpreters, data, database profiles and generated model outputs
+__pycache__/
+*.py[cod]
+.venv*/
+*.csv
+*.parquet
+*.pkl
+*.joblib
+*.sql.gz
+*.dump
+*.pem
+*.key
+profiles.yml
+.dbt/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
