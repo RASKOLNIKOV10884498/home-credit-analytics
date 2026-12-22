@@ -4,14 +4,14 @@ on:
     branches: [main]
     paths:
       - 'portfolio/**'
+      - '.github/browser/**'
       - '.github/workflows/pages.yml'
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -32,10 +32,25 @@ jobs:
         run: |
           mkdir _site
           cp portfolio/index.html _site/index.html
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check dashboard accessibility, keyboard controls and layout
+        working-directory: .github/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node check.cjs
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: _site
   publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -40,3 +40,5 @@ python3 -m unittest test_build.py
 ```
 
 The [rebuild notes](portfolio/README.md#rebuild-from-existing-evidence) describe the private inputs required to regenerate the dashboard. This case study makes no holdout or leaderboard claim.
+
+[Run the dashboard accessibility and keyboard checks](.github/browser/README.md)
